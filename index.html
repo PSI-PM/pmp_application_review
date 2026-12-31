@@ -220,6 +220,37 @@
 
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
   }
+
+  /* v4 */
+  :root { --warn-ink: #6b4500; }
+  .field-err { font-size: 11px; font-weight: 700; color: var(--danger); line-height: 1.35; margin-top: 4px; }
+  .xl-val.col { flex-direction: column; align-items: stretch; justify-content: center; }
+  .check-line { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+  .check-line input { width: auto; margin-top: 3px; }
+  .status-box { border: 1px solid; padding: 10px 12px; font-size: 13px; line-height: 1.55; margin-top: 12px; }
+  .status-box.ok { border-color: var(--success-line); background: var(--success-bg); color: var(--success); }
+  .status-box.warn { border-color: var(--warn-line); background: var(--warn-bg); color: #6b4500; }
+  .status-box.bad { border-color: var(--danger-line); background: var(--danger-bg); color: var(--danger); }
+  .status-box ul { margin: 4px 0 0 18px; }
+  .access-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .access-row label { font-size: 12.5px; font-weight: 700; }
+  .access-row input { border: 1px solid #8c8c8c; padding: 9px 10px; font: inherit; width: 190px; }
+  .link-btn { background: none; border: none; color: var(--accent-deep); text-decoration: underline; font: inherit; font-size: 12px; cursor: pointer; }
+  .part-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; }
+  .part-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid; }
+  .part-tag.Clear, .part-tag.Yes { border-color: var(--success-line); background: var(--success-bg); color: var(--success); }
+  .part-tag.Weak, .part-tag.Unclear { border-color: var(--warn-line); background: var(--warn-bg); color: #6b4500; }
+  .part-tag.Missing, .part-tag.No { border-color: var(--danger-line); background: var(--danger-bg); color: var(--danger); }
+  .example-box { border-top: 1px solid var(--header-gray-line); padding: 10px; font-size: 13px; line-height: 1.65; }
+  .example-box p { margin-top: 9px; }
+  .example-box mark { background: var(--warn-bg); color: #4d3200; padding: 0 2px; }
+  .example-note { font-size: 12px; color: var(--ink-soft); }
+  .example-wait { color: var(--ink-soft); }
+  .spinner.dark { display: inline-block; border-color: #ccc; border-top-color: var(--accent); vertical-align: -1px; }
+  @media print { .example-box:has(> button) { display: none; } }
+  .eco-row { font-size: 13px; line-height: 1.6; padding: 5px 0; border-bottom: 1px solid #eee; }
+  .eco-row:last-child { border-bottom: none; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -227,9 +258,9 @@
 <div class="sheet-wrap">
 
   <div class="masthead">
-    <div class="masthead-eyebrow">PMP Certification &middot; Experience Worksheet &middot; v3</div>
+    <div class="masthead-eyebrow">PMP Certification &middot; Experience Worksheet &middot; v4</div>
     <h1>PMP Application Reviewer</h1>
-    <p>Check your project experience against PMI's audit criteria before you submit — including automatic overlap detection across concurrent projects.</p>
+    <p>Check your experience and training against PMI's July 2026 Exam Content Outline (revised 11 August 2026) before you apply. This is a PSI study aid. PMI makes the final decision.</p>
   </div>
 
   <main class="main">
@@ -238,33 +269,54 @@
       <div class="section-titlebar"><span class="num">1</span><h2>Eligibility &amp; Months Tracking</h2></div>
 
       <div class="xl-row">
-        <div class="xl-col wide2"><div class="xl-lab">Name</div><div class="xl-val"><input type="text" id="full_name" placeholder="Your name" /></div></div>
-        <div class="xl-col wide2"><div class="xl-lab">Bachelor's Degree or Higher</div><div class="xl-val">
-          <select id="edu" onchange="calcEligibility()">
+        <div class="xl-col wide2"><div class="xl-lab">Name</div><div class="xl-val"><input type="text" id="full_name" aria-label="Name" placeholder="Your name" oninput="saveDraft()" /></div></div>
+        <div class="xl-col wide2"><div class="xl-lab">Education</div><div class="xl-val">
+          <select id="edu" aria-label="Education" onchange="calcEligibility()">
             <option value="">Select…</option>
-            <option value="High School">High School</option>
-            <option value="Associates">Associates</option>
-            <option value="Bachelors +">Bachelors +</option>
+            <option value="High School">High school or equivalent (60 months)</option>
+            <option value="Associates">Associate's or equivalent (48 months)</option>
+            <option value="Bachelors +">Bachelor's or higher (36 months)</option>
+            <option value="GAC">Bachelor's or higher, PMI GAC-accredited program (24 months)</option>
           </select>
         </div></div>
-        <div class="xl-col narrow"><div class="xl-lab">Training Hrs</div><div class="xl-val"><input type="text" class="tnum" id="training_hrs" placeholder="35" oninput="calcEligibility()" /></div></div>
+        <div class="xl-col narrow"><div class="xl-lab">Training Hrs</div><div class="xl-val"><input type="text" class="tnum" id="training_hrs" aria-label="Training hours" inputmode="decimal" placeholder="35" oninput="calcEligibility()" /></div></div>
+      </div>
+
+      <div class="xl-row">
+        <div class="xl-col wide2"><div class="xl-lab">How You Did Your Training</div><div class="xl-val">
+          <select id="training_type" aria-label="How you did your training" onchange="calcEligibility()">
+            <option value="">Select…</option>
+            <option value="atp">Live class: PMI Authorized Training Partner, such as PSI</option>
+            <option value="academic">Live class: accredited college, GAC program or China REP</option>
+            <option value="live_before">Live class: another provider or employer, before Dec 1, 2026</option>
+            <option value="live_after">Live class: another provider or employer, on or after Dec 1, 2026</option>
+            <option value="self">Self-paced course with an end-of-course assessment</option>
+            <option value="self_none">Self-paced course without an assessment</option>
+            <option value="books">Books or practice exams only</option>
+          </select>
+        </div></div>
+        <div class="xl-col"><div class="xl-lab">CAPM</div><div class="xl-val"><label class="check-line"><input type="checkbox" id="capm" onchange="calcEligibility()" /> I hold an active CAPM</label></div></div>
       </div>
 
       <div class="xl-row">
         <div class="xl-col"><div class="xl-lab">Months of Experience</div><div class="xl-val computed"><span class="computed-out tnum" id="months_experience_out">0</span></div></div>
         <div class="xl-col"><div class="xl-lab">Overlapping Months</div><div class="xl-val computed"><span class="computed-out tnum" id="overlap_months_out">0</span></div></div>
+        <div class="xl-col"><div class="xl-lab">Months Outside 10-Year Window</div><div class="xl-val computed"><span class="computed-out tnum" id="outside_months_out">0</span></div></div>
         <div class="xl-col"><div class="xl-lab">Net Qualifying Months</div><div class="xl-val computed"><span class="computed-out tnum" id="net_months_out">0</span></div></div>
       </div>
 
       <div class="xl-row">
         <div class="xl-col"><div class="xl-lab">Months Needed</div><div class="xl-val computed"><span class="computed-out tnum" id="months_required_out">—</span></div></div>
         <div class="xl-col"><div class="xl-lab">Remaining Months Needed</div><div class="xl-val computed" id="remaining_wrap"><span class="computed-out tnum" id="months_remaining_out">—</span></div></div>
-        <div class="xl-col"></div>
+        <div class="xl-col"><div class="xl-lab">Experience Counts From</div><div class="xl-val computed"><span class="computed-out tnum" id="window_out"></span></div></div>
       </div>
 
+      <div id="eligibility-status" role="status"></div>
+
       <p class="foot-note">
-        <strong>PMI requirements:</strong> Bachelors + = 36 non-overlapping months leading projects; Associates = 48 months; High School = 60 months. All applicants need 35 hours of PM education or training.
-        <strong>Months of Experience</strong> is the sum of Total Months across every project below. <strong>Overlapping Months</strong> is detected automatically from your project dates — PMI allows concurrent projects, but overlapping hours may only be counted once.
+        <strong>Experience:</strong> 60 months with a high school diploma, 48 with an associate's, 36 with a bachelor's or higher, or 24 with a degree from a PMI GAC-accredited program. It must be non-overlapping, in a professional setting, and within the last 10 years. School projects, degree research, personal events, home improvement and routine operational work do not count.<br>
+        <strong>Training:</strong> 35 hours of project management training, waived if you hold an active CAPM. Since December 1, 2026, live classes count only from a PMI Authorized Training Partner, an accredited college, a GAC program or a China REP. Books and practice exams alone do not count.<br>
+        <strong>Audits:</strong> PMI can ask for your diploma, training certificates and signatures from your supervisors or managers, so enter only what you can document.
       </p>
     </section>
 
@@ -275,7 +327,13 @@
       <div id="exp-list"></div>
       <button class="add-exp-btn" onclick="addExp()">+ Add Project Experience</button>
 
-      <div class="btn-row">
+      <p class="foot-note no-print">
+        <strong>Privacy:</strong> your entries are saved only in this browser. When you ask for a review, your education, training and project entries are sent to an AI service (Anthropic's Claude). Your name is not sent. Leave out confidential client details.
+        <button type="button" class="link-btn" onclick="clearAll()">Clear everything</button>
+      </p>
+      <div class="btn-row access-row">
+        <label for="access_code" class="no-print">Access code</label>
+        <input type="password" id="access_code" class="no-print" autocomplete="off" placeholder="From your instructor" />
         <button class="btn-primary" id="reviewBtn" onclick="runReview()">
           <span id="reviewBtnLabel">Get AI Review</span>
           <span id="reviewBtnIcon">&rarr;</span>
@@ -285,7 +343,8 @@
 
     <section id="sec-review">
       <div class="section-titlebar"><span class="num">3</span><h2>Review</h2><button class="print-btn no-print" style="margin-left:auto;" onclick="window.print()">&#128424; Print</button></div>
-      <div id="review-output">
+      <div id="review-stale" class="status-box warn" style="display:none;margin:0 0 12px;">Your entries have changed since this review. Run it again for current results.</div>
+      <div id="review-output" aria-live="polite">
         <div class="empty-state">
           <p>Complete Section 2 and click <strong>Get AI Review</strong> to see your results here.</p>
         </div>
@@ -299,8 +358,21 @@
 <script>
 let experiences = [];
 let isReviewing = false;
+let hasReview = false;
+let reviewed = null; // the application and access code behind the review on screen
 
-const JOB_TITLES = ['Project Manager', 'Project Coordinator', 'Project Expediter'];
+// Backend address. This is the only line to change if the Supabase project changes.
+const REVIEW_URL = 'https://hgbwkcbnmxvuhjcccolr.supabase.co/functions/v1/review-v4';
+
+// Description length required by PMI's application form.
+const WORDS_MIN = 200, WORDS_MAX = 500;
+// Word count colors: red to 200, yellow 201 to 299, green 300 to 499, red from 500.
+// Color is guidance. PMI's rule (WORDS_MIN to WORDS_MAX) decides whether a description passes.
+function lengthLevel(n) { return n <= 200 || n >= 500 ? 'danger' : n < 300 ? 'warn' : 'success'; }
+const FULL_TIME_HOURS = 173; // 40 hours x 52 weeks / 12 months
+const DRAFT_KEY = 'pmp-application-reviewer-v4';
+
+const JOB_TITLES = ['Project Manager', 'Project Coordinator', 'Project Expediter', 'Program Manager', 'Scrum Master', 'Product Owner', 'Team Lead', 'Other'];
 
 const FUNCTIONAL_AREAS = ['Customer Service', 'Finance', 'Human Resources', 'IT or IS', 'Marketing', 'Operations',
   'PM Dept or PMO (Project Management Office)', 'Research/R&D', 'Sales', 'Training/Education', 'Not Applicable', 'Other'];
@@ -310,173 +382,250 @@ const ORG_FOCUS_OPTIONS = ['Aerospace', 'Armed Forces', 'Automotive', 'Construct
   'Manufacturing', 'Mining', 'Pharmaceutical', 'Telecom', 'Training/Education', 'Non or unemployed', 'Not Applicable', 'Other'];
 
 
-// ── Date parsing ──
-function parseDate(str) {
-  if (!str || !str.trim()) return null;
-  const s = str.trim();
-  let m, y;
-  if (/^\d{1,2}\/\d{4}$/.test(s)) { [m, y] = s.split('/').map(Number); }
-  else if (/^\d{4}-\d{1,2}$/.test(s)) { [y, m] = s.split('-').map(Number); }
-  else if (/^\d{4}$/.test(s)) { y = Number(s); m = 1; }
-  else { return null; }
-  if (m < 1 || m > 12 || y < 1980 || y > 2030) return null;
-  return { y, m };
-}
-function dateToMonths(d) { return d ? d.y * 12 + d.m : null; }
-function monthsToStr(n) { return Math.round(n) + ' month' + (Math.round(n) !== 1 ? 's' : ''); }
+// ── Dates ──
+const MONTH_NAMES = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function nowMonth() { const d = new Date(); return d.getFullYear() * 12 + d.getMonth() + 1; }
+// PMI counts the last 10 years: the current month and the 119 before it.
+function windowStart() { return nowMonth() - 119; }
+function monthLabel(n) { const y = Math.floor((n - 1) / 12); return String(n - y * 12).padStart(2, '0') + '/' + y; }
+function monthsToStr(n) { return n + ' month' + (n !== 1 ? 's' : ''); }
 
-// Mirrors the worksheet's Total Months formula: DATEDIF(start,end,"M")+1
-function computeTotalMonths(exp) {
-  const s = dateToMonths(parseDate(exp.start));
-  const e = dateToMonths(parseDate(exp.end));
-  if (!s || !e || e < s) return 0;
-  return e - s + 1;
-}
-
-// Walks every project in chronological start order and credits each calendar month
-// to whichever project claimed it FIRST. Later projects that share a month with an
-// earlier one get that month deducted from their own count — PMI only allows a given
-// month to count once toward total experience, even when projects run concurrently.
-function computeMonthAttribution() {
-  const ranges = experiences.map((exp, i) => {
-    const s = dateToMonths(parseDate(exp.start));
-    const e = dateToMonths(parseDate(exp.end));
-    return { i, start: s, end: (s && e && e >= s) ? e : null };
-  }).filter(r => r.start && r.end);
-
-  ranges.sort((a, b) => (a.start - b.start) || (a.end - b.end) || (a.i - b.i));
-
-  const claimed = new Set();
-  const counted = {};
-  ranges.forEach(r => {
-    let n = 0;
-    for (let m = r.start; m <= r.end; m++) {
-      if (!claimed.has(m)) { claimed.add(m); n++; }
-    }
-    counted[r.i] = n;
-  });
-
-  experiences.forEach((_, i) => { if (!(i in counted)) counted[i] = 0; });
-  return counted;
-}
-
-// ── Eligibility / months tracking (mirrors the worksheet's header formulas) ──
-function calcEligibility() {
-  const edu = document.getElementById('edu').value;
-  const totalClaimed = experiences.reduce((sum, exp) => sum + computeTotalMonths(exp), 0);
-  const counted = computeMonthAttribution();
-  const net = Object.values(counted).reduce((sum, n) => sum + n, 0);
-  const overlapMonths = Math.max(0, totalClaimed - net);
-
-  let required = null;
-  if (edu === 'High School') required = 60;
-  else if (edu === 'Associates') required = 48;
-  else if (edu === 'Bachelors +') required = 36;
-
-  document.getElementById('months_experience_out').textContent = totalClaimed;
-  document.getElementById('overlap_months_out').textContent = overlapMonths;
-  document.getElementById('net_months_out').textContent = net;
-  document.getElementById('months_required_out').textContent = required !== null ? required : '—';
-
-  const remainingEl = document.getElementById('months_remaining_out');
-  const remainingWrap = document.getElementById('remaining_wrap');
-  if (required !== null) {
-    const remaining = Math.max(0, required - net);
-    remainingEl.textContent = remaining;
-    remainingWrap.classList.toggle('flag', remaining > 0);
-  } else {
-    remainingEl.textContent = '—';
-    remainingWrap.classList.remove('flag');
+// Returns a month number (year * 12 + month), or null if the text can't be read.
+function parseMonth(str, isEnd) {
+  const s = (str || '').trim().toLowerCase();
+  if (isEnd && /^(present|current|now|ongoing|today)$/.test(s)) return nowMonth();
+  let m, y, r;
+  if ((r = s.match(/^(\d{1,2})[\/.-](\d{4})$/))) { m = +r[1]; y = +r[2]; }
+  else if ((r = s.match(/^(\d{4})[\/.-](\d{1,2})(?:[\/.-]\d{1,2})?$/))) { y = +r[1]; m = +r[2]; }
+  else if ((r = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) {
+    m = +r[1]; y = +r[3];
+    if (m > 12) return null; // day-first date: ask rather than guess
   }
+  else if ((r = s.match(/^([a-z]{3,9})\.?(?:\s+\d{1,2},?)?\s+(\d{4})$/))) {
+    m = MONTH_NAMES.findIndex(n => r[1].startsWith(n)) + 1; y = +r[2];
+  }
+  if (!m || m > 12 || y < 1950 || y > 2100) return null;
+  return y * 12 + m;
+}
+
+// Everything the page knows about one project's dates, including what to tell the person.
+function projectRange(exp) {
+  const now = nowMonth(), out = { start: null, end: null, startErr: '', endErr: '', note: '' };
+  const hint = 'Use month and year, like 06/2024';
+  const s = parseMonth(exp.start, false), e = parseMonth(exp.end, true);
+  if ((exp.start || '').trim() && !s) out.startErr = hint;
+  if ((exp.end || '').trim() && !e) out.endErr = hint + ', or Present';
+  if (s && s > now) out.startErr = 'This is in the future';
+  if (s && e && e < s) out.endErr = 'This is before the start date';
+  if (!s || !e || out.startErr || out.endErr) return out;
+  out.start = s;
+  out.end = Math.min(e, now);
+  if (e > now) out.note = 'Counted only through ' + monthLabel(now);
+  return out;
+}
+function computeTotalMonths(exp) { const r = projectRange(exp); return r.start ? r.end - r.start + 1 : 0; }
+
+// Credits each calendar month in the 10-year window once, to the earliest-starting project.
+function computeMonths() {
+  const from = windowStart(), claimed = new Set(), counted = experiences.map(() => 0);
+  let total = 0, outside = 0, inside = 0;
+  const ranges = experiences.map((exp, i) => ({ i, ...projectRange(exp) })).filter(r => r.start);
+  ranges.sort((a, b) => (a.start - b.start) || (a.end - b.end) || (a.i - b.i));
+  ranges.forEach(r => {
+    for (let m = r.start; m <= r.end; m++) {
+      total++;
+      if (m < from) { outside++; continue; }
+      inside++;
+      if (!claimed.has(m)) { claimed.add(m); counted[r.i]++; }
+    }
+  });
+  return { total, outside, net: claimed.size, overlap: inside - claimed.size, counted };
+}
+
+// ── Eligibility ──
+const MONTHS_NEEDED = { 'High School': 60, 'Associates': 48, 'Bachelors +': 36, 'GAC': 24 };
+function parseNumber(str) {
+  const s = String(str || '').replace(/[, ]/g, '').replace(/(hours|hrs|hr|h)\.?$/i, '');
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+}
+function trainingStatus() {
+  if (document.getElementById('capm').checked) return { state: 'ok', text: 'Training: met. PMI waives the 35 hours while your CAPM is active.' };
+  const raw = document.getElementById('training_hrs').value.trim();
+  const type = document.getElementById('training_type').value;
+  const hrs = parseNumber(raw);
+  if (type === 'books') return { state: 'bad', text: 'Training: books and practice exams alone do not count toward the 35 hours.' };
+  if (type === 'live_after') return { state: 'bad', text: 'Training: live classes on or after December 1, 2026 count only from a PMI Authorized Training Partner, an accredited college, a GAC program or a China REP.' };
+  if (type === 'self_none') return { state: 'bad', text: 'Training: a self-paced course must include an end-of-course assessment.' };
+  if (raw && hrs === null) return { state: 'warn', text: 'Training: enter your hours as a number.' };
+  if (hrs === null || !type) return { state: 'todo', text: 'Training: enter your hours and how you did your training.' };
+  if (hrs < 35) return { state: 'bad', text: `Training: ${35 - hrs} more hour${35 - hrs !== 1 ? 's' : ''} needed to reach 35.` };
+  return { state: 'ok', text: 'Training: met, based on what you entered. Keep your certificate.' };
+}
+function eligibility() {
+  const c = computeMonths();
+  const edu = document.getElementById('edu').value;
+  const needed = MONTHS_NEEDED[edu] || null;
+  const remaining = needed ? Math.max(0, needed - c.net) : null;
+  return { ...c, edu, needed, remaining, training: trainingStatus() };
+}
+function calcEligibility() {
+  const e = eligibility();
+  const put = (id, v) => { document.getElementById(id).textContent = v; };
+  put('months_experience_out', e.total);
+  put('overlap_months_out', e.overlap);
+  put('outside_months_out', e.outside);
+  put('net_months_out', e.net);
+  put('months_required_out', e.needed ?? '—');
+  put('months_remaining_out', e.remaining ?? '—');
+  put('window_out', monthLabel(windowStart()));
+  document.getElementById('remaining_wrap').classList.toggle('flag', e.remaining > 0);
+
+  const lines = [];
+  let state = 'ok';
+  if (!e.needed) { state = 'warn'; lines.push('Experience: select your education to see the months you need.'); }
+  else if (e.remaining > 0) { state = 'bad'; lines.push(`Experience: ${monthsToStr(e.remaining)} more needed. You have ${e.net} of ${e.needed}.`); }
+  else lines.push(`Experience: met on months. You have ${e.net} and need ${e.needed}.`);
+  if (e.outside > 0) lines.push(`${monthsToStr(e.outside)} not counted because PMI accepts only the last 10 years.`);
+  const unread = experiences.filter(x => { const r = projectRange(x); return r.startErr || r.endErr; }).length;
+  if (unread) { if (state === 'ok') state = 'warn'; lines.push(`${unread} project${unread !== 1 ? 's have dates' : ' has a date'} to fix. Those months are not counted yet.`); }
+  lines.push(e.training.text);
+  if (e.training.state === 'bad') state = 'bad';
+  else if (e.training.state !== 'ok' && state === 'ok') state = 'warn';
+  const box = document.getElementById('eligibility-status');
+  const started = e.edu || experiences.length || e.training.state !== 'todo';
+  const heading = { ok: 'You meet the months and training requirements', warn: 'Not finished yet', bad: 'Not eligible yet' }[state];
+  box.innerHTML = started ? `<div class="status-box ${state}"><strong>${heading}</strong><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '';
+  markStale();
+  saveDraft();
 }
 
 // ── Overlap detection ──
+// Spreads each project's hours evenly over its months, then finds the busiest shared month.
 function detectOverlaps() {
+  const ranges = experiences.map(projectRange);
+  const perMonth = experiences.map((exp, i) => {
+    const h = parseNumber(exp.hours);
+    return ranges[i].start && h ? h / (ranges[i].end - ranges[i].start + 1) : null;
+  });
   const results = [];
   for (let i = 0; i < experiences.length; i++) {
     for (let j = i + 1; j < experiences.length; j++) {
-      const a = experiences[i], b = experiences[j];
-      const aStart = dateToMonths(parseDate(a.start));
-      const aEnd   = dateToMonths(parseDate(a.end));
-      const bStart = dateToMonths(parseDate(b.start));
-      const bEnd   = dateToMonths(parseDate(b.end));
-      if (!aStart || !aEnd || !bStart || !bEnd) continue;
-      const overlapStart = Math.max(aStart, bStart);
-      const overlapEnd   = Math.min(aEnd, bEnd);
-      if (overlapEnd >= overlapStart) {
-        const overlapMonths = overlapEnd - overlapStart + 1;
-        const hoursI = parseFloat(a.hours) || 0;
-        const hoursJ = parseFloat(b.hours) || 0;
-        const combinedHoursPerMonth = overlapMonths > 0 ? ((hoursI + hoursJ) / overlapMonths) : 0;
-        const auditRisk = combinedHoursPerMonth > 160 ? 'High' : combinedHoursPerMonth > 80 ? 'Medium' : 'Low';
-        results.push({ i, j, overlapMonths, hoursI, hoursJ, auditRisk, combinedHoursPerMonth });
+      if (!ranges[i].start || !ranges[j].start) continue;
+      const from = Math.max(ranges[i].start, ranges[j].start), to = Math.min(ranges[i].end, ranges[j].end);
+      if (to < from) continue;
+      let peak = null;
+      if (perMonth[i] !== null && perMonth[j] !== null) {
+        for (let m = from; m <= to; m++) {
+          let load = 0;
+          ranges.forEach((r, k) => { if (r.start && m >= r.start && m <= r.end) load += perMonth[k] || 0; });
+          peak = Math.max(peak || 0, load);
+        }
+        peak = Math.round(peak);
       }
+      const level = peak === null ? null : peak > FULL_TIME_HOURS * 1.4 ? 'High' : peak > FULL_TIME_HOURS ? 'Medium' : 'Low';
+      results.push({ i, j, overlapMonths: to - from + 1, peak, level });
     }
   }
   return results;
+}
+function projectName(i) { return (experiences[i].title || '').trim() || `Project ${i + 1}`; }
+function workloadText(o) {
+  if (o.peak === null) return 'Enter the hours for both projects to check whether the workload looks realistic.';
+  const base = `About ${o.peak} hours a month across all your projects at the busiest point.`;
+  if (o.level === 'Low') return base + ' That looks realistic.';
+  return base + ` Full time is about ${FULL_TIME_HOURS}. Check your hours, because this could raise questions in an audit.`;
+}
+function workloadTag(o) {
+  if (!o.level || o.level === 'Low') return '';
+  return `<span class="overlap-tag ${o.level === 'High' ? 'danger' : 'warn'}">Workload concern: ${o.level}</span>`;
 }
 
 function checkOverlaps() {
   const overlaps = detectOverlaps();
   const alertEl = document.getElementById('overlap-alert');
-  const counted = computeMonthAttribution();
+  const { counted } = computeMonths();
 
   document.querySelectorAll('.exp-block').forEach((el, idx) => {
     const inOverlap = overlaps.some(o => o.i === idx || o.j === idx);
     el.classList.toggle('has-overlap', inOverlap);
-    const badge = el.querySelector('.overlap-badge');
-    if (badge) badge.style.display = inOverlap ? 'inline-block' : 'none';
+    el.querySelector('.overlap-badge').style.display = inOverlap ? 'inline-block' : 'none';
+    const r = projectRange(experiences[idx]);
     const raw = computeTotalMonths(experiences[idx]);
-    const tm = document.getElementById('tm-' + idx);
-    if (tm) tm.textContent = raw;
-    const note = document.getElementById('tm-note-' + idx);
-    if (note) {
-      const c = counted[idx] || 0;
-      note.textContent = (raw > 0 && c < raw) ? `Only ${c} of ${raw} counted (overlap)` : '';
-    }
+    document.getElementById('tm-' + idx).textContent = raw;
+    const notes = [];
+    if (counted[idx] < raw) notes.push(`${counted[idx]} of ${raw} counted`);
+    if (r.note) notes.push(r.note);
+    document.getElementById('tm-note-' + idx).textContent = notes.join('. ');
+    document.getElementById('start-err-' + idx).textContent = r.startErr;
+    document.getElementById('end-err-' + idx).textContent = r.endErr;
+    const h = experiences[idx].hours;
+    document.getElementById('hours-err-' + idx).textContent = (h || '').trim() && parseNumber(h) === null ? 'Enter a number' : '';
   });
 
   calcEligibility();
 
   if (overlaps.length === 0) { alertEl.style.display = 'none'; return; }
-
   alertEl.style.display = 'block';
-  let rows = overlaps.map(o => {
-    const nameI = experiences[o.i].title || `Project ${o.i+1}`;
-    const nameJ = experiences[o.j].title || `Project ${o.j+1}`;
-    const tagClass = o.auditRisk === 'High' ? 'danger' : 'warn';
-    let detail = `Overlap: ${monthsToStr(o.overlapMonths)}.`;
-    if (o.hoursI || o.hoursJ) detail += ` Combined hours claimed (${Math.round(o.hoursI + o.hoursJ)} hrs) during overlap — ensure hours are not double-counted.`;
-    return `<div class="overlap-row">
-      <strong>${nameI}</strong> &amp; <strong>${nameJ}</strong> overlap by ${monthsToStr(o.overlapMonths)}
-      <span class="overlap-tag ${tagClass}">${o.auditRisk} risk</span>
-      <div class="overlap-detail">${detail}</div>
-    </div>`;
-  }).join('');
-
   alertEl.innerHTML = `<div class="overlap-panel">
-    <div class="overlap-panel-title">Concurrent project overlap detected</div>
+    <div class="overlap-panel-title">Projects that overlap</div>
     <p style="font-size:12px;color:var(--ink-soft);margin-bottom:8px;line-height:1.55;">
-      PMI allows concurrent projects, but hours during overlapping periods may only be counted once. The Overlapping Months figure above has been subtracted from Months of Experience.
+      PMI allows projects that run at the same time, but each month counts only once. Shared months have already been taken out of your total.
     </p>
-    ${rows}
+    ${overlaps.map(o => `<div class="overlap-row">
+      <strong>${esc(projectName(o.i))}</strong> &amp; <strong>${esc(projectName(o.j))}</strong> overlap by ${monthsToStr(o.overlapMonths)} ${workloadTag(o)}
+      <div class="overlap-detail">${esc(workloadText(o))}</div>
+    </div>`).join('')}
   </div>`;
 }
 
+// ── Saving in this browser ──
+const SAVED_FIELDS = ['full_name', 'edu', 'training_hrs', 'training_type'];
+let draftReady = false;
+function saveDraft() {
+  if (!draftReady) return;
+  const draft = { experiences, capm: document.getElementById('capm').checked };
+  SAVED_FIELDS.forEach(id => { draft[id] = document.getElementById(id).value; });
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage blocked: the page still works */ }
+}
+function loadDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (!draft) return;
+    SAVED_FIELDS.forEach(id => { document.getElementById(id).value = draft[id] || ''; });
+    document.getElementById('capm').checked = !!draft.capm;
+    if (Array.isArray(draft.experiences)) experiences = draft.experiences.map(e => ({ ...BLANK, ...e }));
+  } catch { /* unreadable draft: start fresh */ }
+}
+function clearAll() {
+  if (!confirm('Clear your name, eligibility details and every project from this browser?')) return;
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* nothing saved */ }
+  location.reload();
+}
+function markStale() {
+  document.getElementById('review-stale').style.display = hasReview ? 'block' : 'none';
+}
+
 // ── Experience management ──
+const BLANK = { title:'', functional_area:'', functional_area_other:'', team_size:'', start:'', end:'', organization:'', org_focus:'', org_focus_other:'', budget:'', job_title:'', hours:'', approach:'', description:'' };
 function addExp() {
-  experiences.push({ title:'', functional_area:'', functional_area_other:'', team_size:'', start:'', end:'', organization:'', org_focus:'', org_focus_other:'', budget:'', job_title:'', hours:'', approach:'', description:'' });
+  experiences.push({ ...BLANK });
   renderExpList();
   setTimeout(() => {
     const blocks = document.querySelectorAll('.exp-block');
     if (blocks.length) blocks[blocks.length-1].scrollIntoView({ behavior:'smooth', block:'center' });
   }, 80);
 }
-function removeExp(i) { experiences.splice(i, 1); renderExpList(); checkOverlaps(); }
+function removeExp(i) {
+  const e = experiences[i];
+  if ((e.title || e.description) && !confirm(`Remove "${projectName(i)}"?`)) return;
+  experiences.splice(i, 1);
+  renderExpList();
+}
 function updateExp(i, field, val) {
   experiences[i][field] = val;
-  if (field === 'start' || field === 'end' || field === 'hours') checkOverlaps();
   if (field === 'description') updateWordCount(i);
+  if (['title', 'start', 'end', 'hours'].includes(field)) checkOverlaps();
+  else { markStale(); saveDraft(); }
 }
 function wordCount(exp) {
   const text = (exp.description || '').trim();
@@ -486,12 +635,16 @@ function updateWordCount(i) {
   const el = document.getElementById('wc-' + i);
   if (!el) return;
   const count = wordCount(experiences[i]);
-  let color, status;
-  if (count <= 200) { color = 'var(--danger)'; status = `Need ${200-count} more`; }
-  else if (count <= 299) { color = 'var(--warn)'; status = `Need ${300-count} more`; }
-  else if (count <= 400) { color = 'var(--success)'; status = `In range`; }
-  else if (count <= 500) { color = 'var(--warn)'; status = `${count-400} past ideal`; }
-  else { color = 'var(--danger)'; status = `${count-500} over`; }
+  const level = lengthLevel(count);
+  let status;
+  if (count < WORDS_MIN) status = `Need ${WORDS_MIN - count} more`;
+  else if (count === WORDS_MIN) status = "At PMI's minimum";
+  else if (count < 300) status = 'Allowed. Aim for 300';
+  else if (count < WORDS_MAX) status = 'Good length';
+  else if (count === WORDS_MAX) status = "At PMI's limit";
+  else status = `${count - WORDS_MAX} over limit`;
+  const color = `var(--${level === 'warn' ? 'warn-ink' : level})`;
+  el.style.background = `var(--${level}-bg)`;
   el.querySelector('.wc-num').textContent = count;
   el.querySelector('.wc-num').style.color = color;
   el.querySelector('.wc-status').textContent = status;
@@ -505,7 +658,7 @@ function renderExpList() {
   document.getElementById('exp-count-sub').textContent = experiences.length ? `${experiences.length} project${experiences.length!==1?'s':''}` : '';
   if (experiences.length === 0) {
     list.innerHTML = `<div class="empty-state"><p>No projects added yet. Click below to add your first project experience.</p></div>`;
-    calcEligibility();
+    checkOverlaps();
     return;
   }
   list.innerHTML = experiences.map((exp, i) => `
@@ -514,44 +667,44 @@ function renderExpList() {
       <div class="exp-main">
         <div class="exp-head-row">
           <span class="overlap-badge" style="display:none;">Overlap detected</span>
-          <button class="remove-btn" onclick="removeExp(${i})">Remove</button>
+          <button class="remove-btn" aria-label="Remove project ${i+1}" onclick="removeExp(${i})">Remove</button>
         </div>
         <div class="exp-fields">
 
           <div class="xl-row">
-            <div class="xl-col" style="flex:2;"><div class="xl-lab">Project Title</div><div class="xl-val"><input type="text" value="${esc(exp.title)}" oninput="updateExp(${i},'title',this.value)" placeholder="e.g. Zero Trust Architecture Implementation" /></div></div>
+            <div class="xl-col" style="flex:2;"><div class="xl-lab">Project Title</div><div class="xl-val"><input type="text" value="${esc(exp.title)}" aria-label="Project title, project ${i+1}" oninput="updateExp(${i},'title',this.value)" placeholder="e.g. Zero Trust Architecture Implementation" /></div></div>
             <div class="xl-col" style="flex:2;"><div class="xl-lab">Functional Reporting Area</div><div class="xl-val other-field">
-              <select onchange="updateExpSelect(${i},'functional_area',this.value)">
+              <select aria-label="Functional reporting area, project ${i+1}" onchange="updateExpSelect(${i},'functional_area',this.value)">
                 <option value="">Select…</option>
                 ${FUNCTIONAL_AREAS.map(a => `<option value="${a}"${exp.functional_area===a?' selected':''}>${a}</option>`).join('')}
               </select>
               ${exp.functional_area==='Other' ? `<input type="text" value="${esc(exp.functional_area_other)}" oninput="updateExp(${i},'functional_area_other',this.value)" placeholder="Please specify" />` : ''}
             </div></div>
-            <div class="xl-col narrow"><div class="xl-lab">Team Size</div><div class="xl-val"><input type="text" class="tnum" value="${esc(exp.team_size)}" oninput="updateExp(${i},'team_size',this.value)" placeholder="e.g. 12" /></div></div>
+            <div class="xl-col narrow"><div class="xl-lab">Team Size</div><div class="xl-val"><input type="text" class="tnum" value="${esc(exp.team_size)}" aria-label="Team size, project ${i+1}" oninput="updateExp(${i},'team_size',this.value)" placeholder="e.g. 12" /></div></div>
           </div>
 
           <div class="xl-row">
-            <div class="xl-col"><div class="xl-lab">Start Date</div><div class="xl-val"><input type="text" class="tnum" value="${esc(exp.start)}" oninput="updateExp(${i},'start',this.value)" placeholder="01/2022" /></div></div>
-            <div class="xl-col"><div class="xl-lab">End Date</div><div class="xl-val"><input type="text" class="tnum" value="${esc(exp.end)}" oninput="updateExp(${i},'end',this.value)" placeholder="06/2024" /></div></div>
+            <div class="xl-col"><div class="xl-lab">Start Date</div><div class="xl-val col"><input type="text" class="tnum" aria-label="Start date, project ${i+1}" aria-describedby="start-err-${i}" value="${esc(exp.start)}" oninput="updateExp(${i},'start',this.value)" placeholder="01/2022" /><span class="field-err" id="start-err-${i}"></span></div></div>
+            <div class="xl-col"><div class="xl-lab">End Date</div><div class="xl-val col"><input type="text" class="tnum" aria-label="End date, project ${i+1}" aria-describedby="end-err-${i}" value="${esc(exp.end)}" oninput="updateExp(${i},'end',this.value)" placeholder="06/2024 or Present" /><span class="field-err" id="end-err-${i}"></span></div></div>
             <div class="xl-col"><div class="xl-lab">Total Months</div><div class="xl-val computed stack"><span class="computed-out tnum" id="tm-${i}">${computeTotalMonths(exp)}</span><span class="tm-note" id="tm-note-${i}"></span></div></div>
-            <div class="xl-col"><div class="xl-lab">Hours Leading</div><div class="xl-val"><input type="text" class="tnum" value="${esc(exp.hours)}" oninput="updateExp(${i},'hours',this.value)" placeholder="500" /></div></div>
+            <div class="xl-col"><div class="xl-lab">Hours Leading</div><div class="xl-val col"><input type="text" class="tnum" aria-label="Hours leading, project ${i+1}" aria-describedby="hours-err-${i}" value="${esc(exp.hours)}" oninput="updateExp(${i},'hours',this.value)" placeholder="500" /><span class="field-err" id="hours-err-${i}"></span></div></div>
           </div>
 
           <div class="xl-row">
-            <div class="xl-col" style="flex:2;"><div class="xl-lab">Organization</div><div class="xl-val"><input type="text" value="${esc(exp.organization)}" oninput="updateExp(${i},'organization',this.value)" placeholder="Company / agency name" /></div></div>
+            <div class="xl-col" style="flex:2;"><div class="xl-lab">Organization</div><div class="xl-val"><input type="text" value="${esc(exp.organization)}" aria-label="Organization, project ${i+1}" oninput="updateExp(${i},'organization',this.value)" placeholder="Company / agency name" /></div></div>
             <div class="xl-col" style="flex:2;"><div class="xl-lab">Organization Primary Focus</div><div class="xl-val other-field">
-              <select onchange="updateExpSelect(${i},'org_focus',this.value)">
+              <select aria-label="Organization primary focus, project ${i+1}" onchange="updateExpSelect(${i},'org_focus',this.value)">
                 <option value="">Select…</option>
                 ${ORG_FOCUS_OPTIONS.map(a => `<option value="${a}"${exp.org_focus===a?' selected':''}>${a}</option>`).join('')}
               </select>
               ${exp.org_focus==='Other' ? `<input type="text" value="${esc(exp.org_focus_other)}" oninput="updateExp(${i},'org_focus_other',this.value)" placeholder="Please specify" />` : ''}
             </div></div>
-            <div class="xl-col"><div class="xl-lab">Budget</div><div class="xl-val"><input type="text" value="${esc(exp.budget)}" oninput="updateExp(${i},'budget',this.value)" placeholder="e.g. $2.4M" /></div></div>
+            <div class="xl-col"><div class="xl-lab">Budget</div><div class="xl-val"><input type="text" value="${esc(exp.budget)}" aria-label="Budget, project ${i+1}" oninput="updateExp(${i},'budget',this.value)" placeholder="e.g. $2.4M" /></div></div>
           </div>
 
           <div class="xl-row">
             <div class="xl-col" style="flex:2;"><div class="xl-lab">Job Title</div><div class="xl-val">
-              <select onchange="updateExp(${i},'job_title',this.value)">
+              <select aria-label="Job title, project ${i+1}" onchange="updateExp(${i},'job_title',this.value)">
                 <option value="">Select…</option>
                 ${JOB_TITLES.map(j => `<option value="${j}"${exp.job_title===j?' selected':''}>${j}</option>`).join('')}
               </select>
@@ -576,28 +729,35 @@ function renderExpList() {
             <div class="ref-row"><b>Artifacts:</b> Product Backlog, Sprint Backlog, Kanban Board, Burndown/Burnup Chart</div>
             <div class="ref-row"><b>Events:</b> Sprint Planning, Daily Scrum, Sprint Review, Retrospective</div>
             <div class="ref-row"><b>Practices:</b> Iterative development, Incremental delivery, Continuous integration, Adaptive planning</div>
-            <div class="ref-note">Use these terms naturally in your Project Description where they genuinely apply — the AI reviewer checks for their presence.</div>
+            <div class="ref-note">Use the terms that genuinely fit your project. You do not need all of them.</div>
           </div>` : ''}
 
           ${exp.approach === 'Predictive' ? `
           <div class="ref-panel">
             <div class="ref-panel-title">Predictive (waterfall) vocabulary reference</div>
             <div class="ref-row"><b>Focus Areas:</b> Initiating, Planning, Executing, Monitoring &amp; Controlling, Closing</div>
-            <div class="ref-row"><b>Performance Domains:</b> Scope, Schedule, Cost, Risk, Stakeholder, Quality Management</div>
-            <div class="ref-note">Structure your Project Description around the five Focus Areas above; reference PMBOK Performance Domains where relevant.</div>
+            <div class="ref-row"><b>Performance Domains:</b> Governance, Scope, Schedule, Finance, Stakeholders, Resources, Risk</div>
+            <div class="ref-note">Use the terms that genuinely fit your project. You do not need all of them.</div>
           </div>` : ''}
+
+          <div class="ref-panel">
+            <div class="ref-panel-title">What PMI asks you to describe</div>
+            <div class="ref-row"><b>1. The project:</b> what it was meant to achieve and what it delivered.</div>
+            <div class="ref-row"><b>2. Your role and responsibilities:</b> what you led, directed and decided.</div>
+            <div class="ref-row"><b>3. Key outcomes:</b> the results and the value to the customer or organization, with numbers where you have them.</div>
+          </div>
 
           <div class="desc-grid">
             <div class="desc-fields">
               <div class="desc-field">
-                <div class="xl-lab">Project Description <span class="opt">(200 to 500 words)</span></div>
-                <textarea oninput="updateExp(${i},'description',this.value)" placeholder="Describe the project objective, your specific role and leadership actions, the outcomes achieved, and how the project followed the Focus Areas / agile practices noted above.">${esc(exp.description||'')}</textarea>
+                <div class="xl-lab">Project Description <span class="opt">(PMI requires ${WORDS_MIN} to ${WORDS_MAX} words)</span></div>
+                <textarea aria-label="Project description, project ${i+1}" oninput="updateExp(${i},'description',this.value)" placeholder="Describe the project, your role and responsibilities, and the key outcomes.">${esc(exp.description||'')}</textarea>
               </div>
             </div>
             <div class="wc-col" id="wc-${i}">
               <div class="wc-title">Word<br>Count</div>
               <div class="wc-num tnum">0</div>
-              <div class="wc-status">Need 200 more</div>
+              <div class="wc-status"></div>
             </div>
           </div>
 
@@ -611,264 +771,163 @@ function renderExpList() {
 
 function esc(s) {
   if (!s) return '';
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function buildOverlapSummary() {
-  const overlaps = detectOverlaps();
-  if (overlaps.length === 0) return 'No date overlaps detected between projects.';
-  return overlaps.map(o => {
-    const nameI = experiences[o.i].title || `Project ${o.i+1}`;
-    const nameJ = experiences[o.j].title || `Project ${o.j+1}`;
-    return `"${nameI}" and "${nameJ}" overlap by ${monthsToStr(o.overlapMonths)}. Combined hours in overlap period: ${Math.round(o.hoursI + o.hoursJ)}. Calculated audit risk: ${o.auditRisk}.`;
-  }).join(' | ');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 // ── Run review ──
+function applicationData() {
+  const e = eligibility();
+  const other = (v, detail) => v === 'Other' ? (detail || 'Other') : v;
+  return {
+    calculated: {
+      education: e.edu === 'GAC' ? "Bachelor's or higher from a GAC-accredited program" : e.edu,
+      training: e.training.text,
+      months_needed: e.needed, months_net: e.net, months_remaining: e.remaining,
+      overlaps: detectOverlaps().map(o => `Project ${o.i + 1} and Project ${o.j + 1} share ${monthsToStr(o.overlapMonths)}, already counted once. Workload concern: ${o.level || 'not checked'}.`)
+    },
+    projects: experiences.map((x, i) => ({
+      title: x.title, start: x.start, end: x.end, months: computeTotalMonths(x), months_counted: e.counted[i],
+      organization: x.organization, org_focus: other(x.org_focus, x.org_focus_other),
+      functional_area: other(x.functional_area, x.functional_area_other), job_title: x.job_title,
+      team_size: x.team_size, budget: x.budget, hours: x.hours, approach: x.approach,
+      words: wordCount(x), description: x.description
+    }))
+  };
+}
+
+function showProblem(message) {
+  document.getElementById('review-output').innerHTML = `<div class="status-box bad" style="margin:0;"><strong>The review did not run.</strong> ${esc(message)}</div>`;
+}
+
 async function runReview() {
   if (isReviewing) return;
-  if (experiences.length === 0) { alert('Please add at least one project experience before reviewing.'); document.getElementById('sec-experience').scrollIntoView({behavior:'smooth'}); return; }
-  const missingApproach = experiences.filter(e => !e.approach);
-  if (missingApproach.length > 0) {
-    alert('Please select an Approach Methodology (Predictive, Agile, or Hybrid) for every project before running the review.');
-    document.getElementById('sec-experience').scrollIntoView({behavior:'smooth'});
-    return;
-  }
+  const toProjects = () => document.getElementById('sec-experience').scrollIntoView({ behavior: 'smooth' });
+  if (experiences.length === 0) { alert('Please add at least one project before reviewing.'); toProjects(); return; }
+  if (experiences.some(e => !e.approach)) { alert('Please select an Approach Methodology (Predictive, Agile, or Hybrid) for every project.'); toProjects(); return; }
+  if (experiences.some(e => !(e.description || '').trim())) { alert('Please write a description for every project before reviewing.'); toProjects(); return; }
+  const codeEl = document.getElementById('access_code');
+  const code = codeEl.value.trim();
+  if (!/^[\x21-\x7e]+$/.test(code)) { alert('Please enter the access code from your instructor.'); codeEl.focus(); return; }
 
   isReviewing = true;
-  document.getElementById('sec-review').scrollIntoView({behavior:'smooth'});
-  const btn = document.getElementById('reviewBtn');
-  if (btn) { btn.disabled = true; document.getElementById('reviewBtnLabel').textContent = 'Reviewing…'; document.getElementById('reviewBtnIcon').innerHTML = '<span class="spinner"></span>'; }
-  document.getElementById('review-output').innerHTML = `<div class="review-loading"><div class="big-spinner"></div><p>Analyzing your PMP application experience…<br><span style="font-size:12px;color:#8c8c8c;">This takes about 15–20 seconds</span></p></div>`;
+  hasReview = false;
+  markStale();
+  const btn = document.getElementById('reviewBtn'), label = document.getElementById('reviewBtnLabel'), icon = document.getElementById('reviewBtnIcon');
+  btn.disabled = true;
+  label.textContent = 'Reviewing…';
+  icon.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('sec-review').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('review-output').innerHTML = `<div class="review-loading"><div class="big-spinner"></div><p>Reviewing your application…<br><span style="font-size:12px;color:#595959;">This can take up to a minute</span></p></div>`;
 
-  const eduLabel = document.getElementById('edu').value || 'Not specified';
-  const hrs = document.getElementById('training_hrs').value || 'Not provided';
-  const months = document.getElementById('months_experience_out').textContent;
-  const overlap = document.getElementById('overlap_months_out').textContent;
-  const net = document.getElementById('net_months_out').textContent;
-  const overlapSummary = buildOverlapSummary();
-  const overlapData = detectOverlaps();
-  const monthAttribution = computeMonthAttribution();
-
-  const systemPrompt = `You are a senior PMP application reviewer with 15+ years of experience helping candidates pass PMI's audit process. You know the PMP Examination Content Outline deeply and understand exactly what PMI auditors look for.
-
-CRITICAL OUTPUT FORMAT: Your entire response must be a single valid JSON object and NOTHING ELSE. No prose before. No prose after. No markdown code fences. No explanation. Just the raw JSON object starting with { and ending with }. The response will be machine-parsed by JSON.parse — any character outside the JSON object will cause a parse failure.
-
-Use this exact structure:
-{
-  "eligibility_ok": true,
-  "eligibility_notes": "brief note on hour/month requirements",
-  "overlap_assessment": "2-3 sentence assessment of the overlap situation and whether hours appear double-counted",
-  "scores": { "clarity": 82, "pmi_alignment": 75, "action_verbs": 90, "specificity": 68, "overall": 79 },
-  "summary": "3-4 sentence honest assessment",
-  "strengths": ["strength 1", "strength 2"],
-  "gaps": ["gap 1", "gap 2"],
-  "per_project": [{ "title": "project title", "score": 78, "feedback": "2-3 sentence feedback", "improved_snippet": "rewritten first 1-2 sentences" }],
-  "final_recommendation": "Go",
-  "audit_risk": "Low"
-}
-final_recommendation: exactly Go / Revise / Not Ready
-audit_risk: exactly Low / Medium / High
-All scores 0-100. If overlapping hours appear double-counted, that must raise audit_risk to at least Medium and be flagged in gaps.
-For each project, the single Project Description field must show: project objective, the candidate's specific leadership role/actions, quantifiable outcomes, and process alignment. Flag missing or weak components explicitly. Check word count — under 200 words is a compliance issue; over 500 is also flagged.
-For PREDICTIVE projects: look for references to the five Focus Areas (Initiating, Planning, Executing, Monitoring/Controlling, Closing) and PMBOK Performance Domain terminology.
-For AGILE projects: check for Agile terminology — Roles (Scrum Master, Product Owner, Agile Team Facilitator), Artifacts (Product Backlog, Sprint Backlog, Kanban Board, Burndown/Burnup Charts), Events (Sprint Planning, Daily Scrum, Sprint Review, Retrospective), Practices (iterative development, incremental delivery, continuous integration, adaptive planning). Flag if Agile keywords are absent from an Agile-designated project — this is a significant gap.
-For HYBRID projects: check for both Agile terminology and Focus Area structure.
-
-SPECIFICITY STANDARD (this is what separates a strong application from a weak one): a description that only names the Focus Area or phase ("I followed all five Focus Areas" / "I managed planning and execution") without naming the actual PM tools and artifacts used should score LOWER on specificity and pmi_alignment than one that names concrete techniques. Reward explicit mentions of tools appropriate to the phase, for example:
-- Initiating: project charter, stakeholder register/stakeholder analysis (e.g., power-interest grid), feasibility study or business case
-- Planning: WBS, scope baseline, network diagram / Critical Path Method or precedence diagramming, cost baseline (bottom-up or analogous estimation), risk register / probability-impact matrix, procurement management plan, communication management plan, RACI or responsibility assignment matrix, requirements traceability matrix
-- Executing: vendor/contractor coordination, quality audits or inspections, daily standups or sprint planning (if Agile elements are present), training delivery, change requests processed through a formal change control process
-- Monitoring & Controlling: Earned Value Management metrics (SPI/CPI), variance analysis, issue log, schedule compression (fast-tracking or crashing), performance/status reporting, KPI tracking
-- Closing: final inspection or acceptance, lessons learned session, formal stakeholder sign-off, documentation archiving, handover/transition
-This standard applies across all industries — construction, IT, pharma, automotive, events, energy, etc. The specific artifacts named matter far more than the industry the project comes from. Also reward quantifiable, specific outcomes (dollar amounts, percentages, schedule variance, certifications earned, satisfaction scores) over vague claims of success ("the project went well").
-
-AUDIT-RISK RED FLAGS (per PMI's official PMP Application Checklist — these should lower pmi_alignment and/or raise audit_risk, and be called out explicitly in gaps):
-- Flag if a project description reads like routine, operational, or administrative work (ongoing maintenance, day-to-day operations, BAU support) rather than a discrete project with a defined objective, timeline, and outcome.
-- Flag if the Project Title field appears to contain a job title or role (e.g., "Senior Project Manager," "Team Lead") instead of an actual project name.
-- Flag if a single entry appears to bundle multiple distinct projects together rather than describing one individual project.
-- Project descriptions should read as high-level summaries of the project as a whole. Flag descriptions that read like an exhaustive day-by-day or task-by-task log rather than a structured summary — PMI explicitly expects summaries, not granular activity logs.
-- Note if Team Size or Budget fields are missing or look implausible (e.g., zero, blank, or inconsistent with the project's scope as described) — PMI requires these to be accurate since they may be verified during audit.
-
-Assess: action verbs, specificity, evidence of leading/directing (not just contributing), PMI ECO alignment, and overlap/double-counting risk. The overlap analysis provided is from date math — incorporate it into your audit_risk and overlap_assessment.`;
-
-  const userMsg = `Review this PMP application:
-
-BACKGROUND:
-- Education (Bachelor's Degree or Higher): ${eduLabel}
-- Training hours: ${hrs}
-- Months of Experience (sum of project Total Months): ${months} | Overlapping Months: ${overlap} | Net Qualifying Months: ${net}
-
-OVERLAP ANALYSIS (pre-computed from dates entered):
-${overlapSummary}
-
-PROJECTS:
-${experiences.map((e,i) => {
-  const funcArea = e.functional_area === 'Other' ? (e.functional_area_other || 'Other (unspecified)') : e.functional_area;
-  const orgFocus = e.org_focus === 'Other' ? (e.org_focus_other || 'Other (unspecified)') : e.org_focus;
-  const raw = computeTotalMonths(e);
-  const adj = monthAttribution[i] || 0;
-  const monthsNote = adj < raw ? ` (only ${adj} count toward experience — ${raw-adj} month${raw-adj!==1?'s':''} already claimed by an earlier-starting project)` : '';
-  return `[Project ${i+1}]
-Title: ${e.title||'Not provided'} | Functional Reporting Area: ${funcArea||'Not provided'} | Team Size: ${e.team_size||'Not provided'}
-Dates: ${e.start||'?'} to ${e.end||'?'} (Total Months: ${raw}${monthsNote}) | Hours Leading: ${e.hours||'Not provided'}
-Organization: ${e.organization||'Not provided'} | Primary Focus: ${orgFocus||'Not provided'} | Budget: ${e.budget||'Not provided'}
-Job Title: ${e.job_title||'Not provided'} | Approach Methodology: ${e.approach||'Not specified'}
-Word count: ${wordCount(e)} (PMI requires 200-500)
-Project Description: ${e.description||'Not provided'}`;
-}).join('\n---\n')}`;
-
+  // Keep what was sent, so edits made while waiting can't change the results shown.
+  const sent = applicationData();
+  const snapshot = JSON.stringify(sent);
+  const facts = { ...eligibility(), names: experiences.map((_, i) => projectName(i)), words: experiences.map(wordCount), overlaps: detectOverlaps() };
   try {
-    // Calls the Supabase Edge Function, which holds the Anthropic API key server-side.
-    // Using "prefill" technique: pre-seeding the assistant response with "{" forces Claude
-    // to continue from valid JSON, eliminating preamble/postamble prose entirely.
-    const resp = await fetch('https://hgbwkcbnmxvuhjcccolr.supabase.co/functions/v1/review', {
+    const resp = await fetch(REVIEW_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 4000,
-        system: systemPrompt,
-        messages: [
-          { role: 'user', content: userMsg },
-          { role: 'assistant', content: '{' }
-        ]
-      })
+      headers: { 'Content-Type': 'application/json', 'X-Access-Code': code },
+      body: snapshot
     });
-    if (!resp.ok) { const err = await resp.json().catch(()=>({})); throw new Error(err.error?.message || `Request failed (${resp.status})`); }
-    const data = await resp.json();
-    // Because we prefilled with "{", Claude's reply continues from there — prepend it back.
-    const claudeText = data.content?.find(b => b.type === 'text')?.text || '';
-    const raw = '{' + claudeText;
-    const cleaned = raw.replace(/```json|```/g,'').trim();
-
-    // Bulletproof JSON object extractor: walks the string respecting string boundaries
-    // and escape sequences, so we always stop at the matching close brace of the FIRST
-    // top-level object, no matter what trailing text the model adds.
-    function extractFirstJsonObject(text) {
-      const start = text.indexOf('{');
-      if (start === -1) return null;
-      let depth = 0, inString = false, escape = false;
-      for (let i = start; i < text.length; i++) {
-        const c = text[i];
-        if (escape) { escape = false; continue; }
-        if (c === '\\') { escape = true; continue; }
-        if (c === '"') { inString = !inString; continue; }
-        if (inString) continue;
-        if (c === '{') depth++;
-        else if (c === '}') {
-          depth--;
-          if (depth === 0) return text.slice(start, i + 1);
-        }
-      }
-      return null;
-    }
-
-    // Multi-strategy parsing: try strict parse, then extracted object, then surface the raw text.
-    let result = null;
-    let parseError = null;
-
-    // Strategy 1: try parsing the whole cleaned string as-is
-    try { result = JSON.parse(cleaned); } catch (e) { parseError = e; }
-
-    // Strategy 2: extract just the first balanced JSON object and parse that
-    if (!result) {
-      const slice = extractFirstJsonObject(cleaned);
-      if (slice) {
-        try { result = JSON.parse(slice); parseError = null; } catch (e) { parseError = e; }
-      }
-    }
-
-    // Strategy 3: if both failed, show the raw response so we can see what went wrong
-    if (!result) {
-      console.error('JSON parse failed. Raw Claude output:', cleaned);
-      document.getElementById('review-output').innerHTML = `<div class="eligibility-flag" style="border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger);">
-        <strong>Could not parse the AI review response.</strong> Error: ${parseError ? parseError.message : 'unknown'}<br>
-        <span style="font-size:12px;color:var(--ink-soft);">The raw response is shown below for debugging. Please share this with your instructor.</span>
-        <pre style="background:#fff;border:1px solid var(--header-gray-line);padding:10px;margin-top:10px;font-size:11px;max-height:300px;overflow:auto;white-space:pre-wrap;word-wrap:break-word;color:var(--ink);">${esc(cleaned)}</pre>
-      </div>`;
-      return;
-    }
-
-    renderReview(result, overlapData);
-  } catch(err) {
-    document.getElementById('review-output').innerHTML = `<div class="eligibility-flag" style="border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger);">
-      <strong>Review error:</strong> ${err.message}<br>
-      <span style="font-size:12px;color:var(--ink-soft);">Please try again in a moment. If this keeps happening, let your instructor know.</span>
-    </div>`;
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.review) { showProblem(data.error?.message || 'Please try again in a moment, or tell your instructor.'); return; }
+    reviewed = { sent, code };
+    renderReview(data.review, facts);
+    hasReview = true;
+    if (JSON.stringify(applicationData()) !== snapshot) markStale();
+  } catch {
+    showProblem('The page could not reach the review service. Check your connection and try again. If it keeps happening, tell your instructor.');
   } finally {
     isReviewing = false;
-    if (btn) { btn.disabled = false; document.getElementById('reviewBtnLabel').textContent = 'Re-run Review'; document.getElementById('reviewBtnIcon').textContent = '↺'; }
+    btn.disabled = false;
+    label.textContent = hasReview ? 'Re-run Review' : 'Get AI Review';
+    icon.textContent = hasReview ? '↺' : '→';
   }
 }
 
-function renderReview(r, overlapData) {
-  const rec = r.final_recommendation || 'Revise';
-  const risk = r.audit_risk || 'Medium';
-  const verdictClass = rec==='Go'?'verdict-go':rec==='Revise'?'verdict-revise':'verdict-notready';
-  const riskVar = risk==='Low'?'success':risk==='Medium'?'warn':'danger';
+// The page's own date and training math always outranks the AI's opinion.
+function finalVerdict(r, facts) {
+  if (facts.remaining > 0) return { rec: 'Not Ready', why: `You need ${monthsToStr(facts.remaining)} more qualifying experience before you can apply.` };
+  if (facts.training.state === 'bad') return { rec: 'Not Ready', why: facts.training.text };
+  if (r.final_recommendation === 'Go' && !facts.needed) return { rec: 'Revise', why: 'Your descriptions look ready. Select your education in Section 1 to finish the check.' };
+  if (r.final_recommendation === 'Go' && facts.training.state !== 'ok') return { rec: 'Revise', why: 'Your descriptions look ready. Finish the training fields in Section 1.' };
+  const off = facts.words.flatMap((w, i) => w < WORDS_MIN || w > WORDS_MAX ? [`${facts.names[i]} (${w} words)`] : []);
+  if (off.length) return { rec: r.final_recommendation === 'Go' ? 'Revise' : r.final_recommendation, why: `PMI requires ${WORDS_MIN} to ${WORDS_MAX} words for each description. To fix: ${off.join(', ')}.` };
+  return { rec: r.final_recommendation, why: '' };
+}
 
-  let html = '';
-
-  html += `<div class="verdict-bar ${verdictClass}">
-    <div><div class="v-label">Recommendation</div><div class="v-value">${rec}</div></div>
-    <span class="risk-tag" style="border-color:var(--${riskVar}-line);background:var(--${riskVar}-bg);color:var(--${riskVar});">Audit Risk: ${risk}</span>
-  </div>`;
-
-  if (r.eligibility_notes) {
-    const c = r.eligibility_ok;
-    html += `<div class="eligibility-flag" style="border-color:var(--${c?'success':'danger'}-line);background:var(--${c?'success':'danger'}-bg);color:var(--${c?'success':'danger'});">
-      <strong>${c?'Eligibility — looks on track':'Eligibility — issue flagged'}:</strong> ${r.eligibility_notes}
-    </div>`;
-  }
-
-  if (overlapData && overlapData.length > 0) {
-    const overlapRows = overlapData.map(o => {
-      const nameI = experiences[o.i].title || `Project ${o.i+1}`;
-      const nameJ = experiences[o.j].title || `Project ${o.j+1}`;
-      return `<div class="overlap-row">
-        <strong>${nameI}</strong> &amp; <strong>${nameJ}</strong>: ${monthsToStr(o.overlapMonths)} overlap — combined hours in period: ${Math.round(o.hoursI + o.hoursJ)}
-        <span class="overlap-tag ${o.auditRisk==='High'?'danger':'warn'}">${o.auditRisk} risk</span>
-      </div>`;
-    }).join('');
-    html += `<div class="rv-block">
-      <div class="rv-block-title">Concurrent Project Overlap</div>
-      ${r.overlap_assessment ? `<p style="font-size:13px;line-height:1.65;color:var(--ink-soft);margin-bottom:10px;">${r.overlap_assessment}</p>` : ''}
-      ${overlapRows}
-      <p style="font-size:11.5px;color:#8c8c8c;margin-top:10px;">PMI requires that hours from concurrent periods are counted only once. Revise your hours if they overlap with another project's reported hours.</p>
-    </div>`;
-  } else if (experiences.length > 1) {
-    html += `<div class="eligibility-flag" style="border-color:var(--success-line);background:var(--success-bg);color:var(--success);">No date overlaps detected between your projects.</div>`;
-  }
-
-  html += `<div class="rv-block"><div class="rv-block-title">Overall Assessment</div><p class="summary-text">${r.summary||''}</p></div>`;
-
-  const scoreLabels = { clarity:'Clarity', pmi_alignment:'PMI Alignment', action_verbs:'Action Verbs', specificity:'Specificity', overall:'Overall' };
-  html += `<div class="rv-block"><div class="rv-block-title">Score Breakdown</div>
-    <table class="score-table">${Object.entries(r.scores||{}).map(([k,v])=>`<tr><td class="s-label">${scoreLabels[k]||k}</td><td class="s-num">${v}</td><td class="s-bar"><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${v}%"></div></div></td></tr>`).join('')}</table>
-  </div>`;
-
-  if ((r.strengths||[]).length || (r.gaps||[]).length) {
-    html += `<div class="rv-block"><div class="rv-block-title">Strengths &amp; Gaps</div><div class="bullet-cols">`;
-    html += `<div>${(r.strengths||[]).length ? `<div class="col-head">Strengths</div><ul class="bullet-list strengths">${r.strengths.map(s=>`<li>${s}</li>`).join('')}</ul>` : ''}</div>`;
-    html += `<div>${(r.gaps||[]).length ? `<div class="col-head">Areas to Strengthen</div><ul class="bullet-list gaps">${r.gaps.map(g=>`<li>${g}</li>`).join('')}</ul>` : ''}</div>`;
-    html += `</div></div>`;
-  }
-
-  if ((r.per_project||[]).length) {
-    html += `<div class="rv-block"><div class="rv-block-title">Per-Project Feedback</div>`;
-    r.per_project.forEach((p,i) => {
-      const sc = p.score||0;
-      const sColor = sc>=80?'var(--success)':sc>=60?'var(--warn)':'var(--danger)';
-      html += `<div class="proj-feedback">
-        <div class="proj-title"><span>${p.title||'Project '+(i+1)}</span>${p.score!==undefined?`<span class="proj-score" style="color:${sColor};">${p.score}/100</span>`:''}</div>
-        <div class="proj-body">${p.feedback||''}</div>
-        ${p.improved_snippet?`<div class="improved-wrap"><div class="improved-label">Suggested Rewrite</div>${p.improved_snippet}</div>`:''}
-      </div>`;
+// Writes a 300 to 500 word example from the student's own facts, only when asked.
+async function showExample(n) {
+  const box = document.getElementById('example-' + n);
+  if (!reviewed) return;
+  const { sent, code } = reviewed;
+  box.innerHTML = '<div class="example-wait"><span class="spinner dark"></span> Writing an example from your entries…</div>';
+  const retry = message => {
+    box.innerHTML = `<div class="field-err" style="margin-bottom:6px;">${esc(message)}</div><button type="button" class="print-btn no-print" onclick="showExample(${n})">Try again</button>`;
+  };
+  try {
+    const resp = await fetch(REVIEW_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Access-Code': code },
+      body: JSON.stringify({ mode: 'example', projects: [sent.projects[n - 1]] })
     });
-    html += `</div>`;
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.example) { retry(data.error?.message || 'The example did not load.'); return; }
+    const x = data.example;
+    const para = (title, t) => `<p><strong>${title}</strong><br>${esc(t).replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`)}</p>`;
+    box.innerHTML = `<div class="improved-label">Example description (${Number(x.words)} words)</div>
+      <div class="example-note">Use this to see what a strong description covers, then write yours in your own words. Highlighted blanks are facts you did not give. Fill them in only if they are true, and delete anything you did not do.</div>
+      ${para('Objective', x.objective)}${para('Role', x.role)}${para('Responsibilities and deliverables', x.responsibilities)}${para('Outcome', x.outcome)}`;
+  } catch {
+    retry('The page could not reach the review service. Check your connection.');
   }
+}
 
+function renderReview(r, facts) {
+  const pct = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const { rec, why } = finalVerdict(r, facts);
+  const risk = r.audit_risk;
+  const verdictClass = rec === 'Go' ? 'verdict-go' : rec === 'Revise' ? 'verdict-revise' : 'verdict-notready';
+  const riskVar = risk === 'Low' ? 'success' : risk === 'Medium' ? 'warn' : 'danger';
+  const block = (title, body) => `<div class="rv-block"><div class="rv-block-title">${title}</div>${body}</div>`;
+
+  let html = `<div class="verdict-bar ${verdictClass}">
+    <div><div class="v-label">Recommendation</div><div class="v-value">${esc(rec)}</div></div>
+    <span class="risk-tag" style="border-color:var(--${riskVar}-line);background:var(--${riskVar}-bg);color:var(--${riskVar});">Audit Concerns: ${esc(risk)}</span>
+  </div>`;
+  if (why) html += `<div class="status-box ${rec === 'Not Ready' ? 'bad' : 'warn'}" style="margin:0 0 14px;">${esc(why)}</div>`;
+
+  html += block('Overall Assessment', `<p class="summary-text">${esc(r.summary)}</p>`);
+
+  if (facts.overlaps.length) html += block('Projects That Overlap', facts.overlaps.map(o => `<div class="overlap-row">
+      <strong>${esc(facts.names[o.i])}</strong> &amp; <strong>${esc(facts.names[o.j])}</strong>: ${monthsToStr(o.overlapMonths)} shared, counted once ${workloadTag(o)}
+      <div class="overlap-detail">${esc(workloadText(o))}</div></div>`).join(''));
+
+  const labels = { clarity: 'Clarity', pmi_alignment: 'PMI Alignment', leadership: 'Leadership', specificity: 'Specificity', overall: 'Overall' };
+  html += block('Score Breakdown', `<table class="score-table">${Object.keys(labels).map(k => `<tr><td class="s-label">${labels[k]}</td><td class="s-num">${pct(r.scores?.[k])}</td><td class="s-bar"><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct(r.scores?.[k])}%"></div></div></td></tr>`).join('')}</table>`);
+
+  const bullets = (title, cls, items) => `<div><div class="col-head">${title}</div><ul class="bullet-list ${cls}">${(items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  html += block('Strengths &amp; Gaps', `<div class="bullet-cols">${bullets('Strengths', 'strengths', r.strengths)}${bullets('Areas to Strengthen', 'gaps', r.gaps)}</div>`);
+
+  const tag = (name, v) => `<span class="part-tag ${esc(v)}">${name}: ${esc(v)}</span>`;
+  const note = t => `<span class="part-tag Weak">${t}</span>`;
+  const lengthTag = w => `<span class="part-tag ${{ success: 'Clear', warn: 'Weak', danger: 'Missing' }[lengthLevel(w)]}">Length: ${w} words</span>`;
+  html += block('Per-Project Feedback', (r.per_project || []).map(p => {
+    const name = facts.names[p.project_number - 1] || `Project ${p.project_number}`;
+    const sc = pct(p.score);
+    const color = sc >= 80 ? 'var(--success)' : sc >= 60 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="proj-feedback">
+      <div class="proj-title"><span>${esc(name)}</span><span class="proj-score" style="color:${color};">${sc}/100</span></div>
+      <div class="part-tags">${tag('Qualifies', p.qualifies)}${tag('Project', p.project_described)}${tag('Role', p.role_and_responsibilities)}${tag('Outcomes', p.key_outcomes)}${lengthTag(facts.words[p.project_number - 1])}${p.focus === 'Too Technical' ? note('Too much technical detail') : ''}${p.role_type === 'Leading' ? '' : note(p.role_type === 'Unclear' ? 'Leadership unclear' : 'Reads as individual contributor')}${p.formal_close === 'Missing' ? note('Show how it was formally closed') : ''}</div>
+      <div class="proj-body">${p.qualifies !== 'Yes' ? `<strong>${esc(p.qualifies_reason)}</strong> ` : ''}${esc(p.feedback)}</div>
+      ${p.improved_snippet ? `<div class="improved-wrap"><div class="improved-label">Suggested opening</div>${esc(p.improved_snippet)}<div style="font-size:11.5px;color:var(--ink-soft);margin-top:5px;">Fill in any [blanks], and use it only if every word is true. You sign your application.</div></div>` : ''}
+      ${p.qualifies === 'No' || !facts.names[p.project_number - 1] ? '' : `<div class="example-box" id="example-${p.project_number}"><button type="button" class="print-btn no-print" onclick="showExample(${Number(p.project_number)})">Show me a full example for this project</button></div>`}
+    </div>`;
+  }).join(''));
+
+  if ((r.eco_suggestions || []).length) html += block('Ideas from the Exam Content Outline', `<p style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">Optional. These do not affect your scores.</p>${r.eco_suggestions.map(x => `<div class="eco-row"><strong>${esc(x.domain)}:</strong> ${esc(x.suggestion)}</div>`).join('')}`);
+
+  html += `<p class="foot-note">This is AI feedback from a PSI study aid. PMI decides who is eligible and who is audited, so this review cannot promise either result.</p>`;
   document.getElementById('review-output').innerHTML = html;
 }
 
@@ -897,7 +956,9 @@ window.addEventListener('afterprint', () => {
 });
 
 // ── Init ──
+loadDraft();
 renderExpList();
+draftReady = true;
 </script>
 </body>
 </html>

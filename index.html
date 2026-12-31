@@ -328,7 +328,7 @@
       <button class="add-exp-btn" onclick="addExp()">+ Add Project Experience</button>
 
       <p class="foot-note no-print">
-        <strong>Privacy:</strong> your entries are saved only in this browser. When you ask for a review, your education, training and project entries are sent to an AI service (Anthropic's Claude). Your name is not sent. Leave out confidential client details.
+        <strong>Privacy:</strong> your entries and access code are saved only in this browser. On a shared computer, clear them when you finish. When you ask for a review, your education, training and project entries are sent to an AI service (Anthropic's Claude). Your name is not sent. Leave out confidential client details.
         <button type="button" class="link-btn" onclick="clearAll()">Clear everything</button>
       </p>
       <div class="btn-row access-row">
@@ -596,8 +596,17 @@ function loadDraft() {
     if (Array.isArray(draft.experiences)) experiences = draft.experiences.map(e => ({ ...BLANK, ...e }));
   } catch { /* unreadable draft: start fresh */ }
 }
+// The access code is remembered on this device once the server has accepted it.
+const CODE_KEY = 'pmp-application-reviewer-code';
+function rememberCode(code) {
+  try { if (code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY); } catch { /* storage blocked */ }
+}
+function loadCode() {
+  try { document.getElementById('access_code').value = localStorage.getItem(CODE_KEY) || ''; } catch { /* storage blocked */ }
+}
 function clearAll() {
-  if (!confirm('Clear your name, eligibility details and every project from this browser?')) return;
+  if (!confirm('Clear your name, eligibility details, every project and your saved access code from this browser?')) return;
+  rememberCode('');
   try { localStorage.removeItem(DRAFT_KEY); } catch { /* nothing saved */ }
   location.reload();
 }
@@ -830,6 +839,8 @@ async function runReview() {
       body: snapshot
     });
     const data = await resp.json().catch(() => ({}));
+    if (resp.status === 401) rememberCode('');
+    else if (resp.ok) rememberCode(code);
     if (!resp.ok || !data.review) { showProblem(data.error?.message || 'Please try again in a moment, or tell your instructor.'); return; }
     reviewed = { sent, code };
     renderReview(data.review, facts);
@@ -957,6 +968,7 @@ window.addEventListener('afterprint', () => {
 
 // ── Init ──
 loadDraft();
+loadCode();
 renderExpList();
 draftReady = true;
 </script>

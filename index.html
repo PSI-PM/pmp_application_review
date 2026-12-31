@@ -369,17 +369,10 @@ const WORDS_MIN = 100, WORDS_MAX = 500;
 // Word count colors: red to 99, yellow 100 to 299, green 300 to 499, red from 500.
 // Color is guidance. PMI's rule (WORDS_MIN to WORDS_MAX) decides whether a description passes.
 function lengthLevel(n) { return n < 100 || n >= 500 ? 'danger' : n < 300 ? 'warn' : 'success'; }
-const FULL_TIME_HOURS = 173; // 40 hours x 52 weeks / 12 months
 const DRAFT_KEY = 'pmp-application-reviewer-v4';
 
 const JOB_TITLES = ['Project Manager', 'Project Coordinator', 'Project Expediter', 'Program Manager', 'Scrum Master', 'Product Owner', 'Team Lead', 'Other'];
 
-const FUNCTIONAL_AREAS = ['Customer Service', 'Finance', 'Human Resources', 'IT or IS', 'Marketing', 'Operations',
-  'PM Dept or PMO (Project Management Office)', 'Research/R&D', 'Sales', 'Training/Education', 'Not Applicable', 'Other'];
-
-const ORG_FOCUS_OPTIONS = ['Aerospace', 'Armed Forces', 'Automotive', 'Construction', 'Consulting', 'Energy',
-  'Financial Services', 'Food and Beverage', 'Government', 'Healthcare', 'IT (Information Technology)', 'Legal',
-  'Manufacturing', 'Mining', 'Pharmaceutical', 'Telecom', 'Training/Education', 'Non or unemployed', 'Not Applicable', 'Other'];
 
 
 // ── Dates ──
@@ -500,45 +493,19 @@ function calcEligibility() {
 }
 
 // ── Overlap detection ──
-// Spreads each project's hours evenly over its months, then finds the busiest shared month.
 function detectOverlaps() {
   const ranges = experiences.map(projectRange);
-  const perMonth = experiences.map((exp, i) => {
-    const h = parseNumber(exp.hours);
-    return ranges[i].start && h ? h / (ranges[i].end - ranges[i].start + 1) : null;
-  });
   const results = [];
   for (let i = 0; i < experiences.length; i++) {
     for (let j = i + 1; j < experiences.length; j++) {
       if (!ranges[i].start || !ranges[j].start) continue;
       const from = Math.max(ranges[i].start, ranges[j].start), to = Math.min(ranges[i].end, ranges[j].end);
-      if (to < from) continue;
-      let peak = null;
-      if (perMonth[i] !== null && perMonth[j] !== null) {
-        for (let m = from; m <= to; m++) {
-          let load = 0;
-          ranges.forEach((r, k) => { if (r.start && m >= r.start && m <= r.end) load += perMonth[k] || 0; });
-          peak = Math.max(peak || 0, load);
-        }
-        peak = Math.round(peak);
-      }
-      const level = peak === null ? null : peak > FULL_TIME_HOURS * 1.4 ? 'High' : peak > FULL_TIME_HOURS ? 'Medium' : 'Low';
-      results.push({ i, j, overlapMonths: to - from + 1, peak, level });
+      if (to >= from) results.push({ i, j, overlapMonths: to - from + 1 });
     }
   }
   return results;
 }
 function projectName(i) { return (experiences[i].title || '').trim() || `Project ${i + 1}`; }
-function workloadText(o) {
-  if (o.peak === null) return 'Enter the hours for both projects to check whether the workload looks realistic.';
-  const base = `About ${o.peak} hours a month across all your projects at the busiest point.`;
-  if (o.level === 'Low') return base + ' That looks realistic.';
-  return base + ` Full time is about ${FULL_TIME_HOURS}. Check your hours, because this could raise questions in an audit.`;
-}
-function workloadTag(o) {
-  if (!o.level || o.level === 'Low') return '';
-  return `<span class="overlap-tag ${o.level === 'High' ? 'danger' : 'warn'}">Workload concern: ${o.level}</span>`;
-}
 
 function checkOverlaps() {
   const overlaps = detectOverlaps();
@@ -558,8 +525,6 @@ function checkOverlaps() {
     document.getElementById('tm-note-' + idx).textContent = notes.join('. ');
     document.getElementById('start-err-' + idx).textContent = r.startErr;
     document.getElementById('end-err-' + idx).textContent = r.endErr;
-    const h = experiences[idx].hours;
-    document.getElementById('hours-err-' + idx).textContent = (h || '').trim() && parseNumber(h) === null ? 'Enter a number' : '';
   });
 
   calcEligibility();
@@ -572,8 +537,7 @@ function checkOverlaps() {
       PMI allows projects that run at the same time, but each month counts only once. Shared months have already been taken out of your total.
     </p>
     ${overlaps.map(o => `<div class="overlap-row">
-      <strong>${esc(projectName(o.i))}</strong> &amp; <strong>${esc(projectName(o.j))}</strong> overlap by ${monthsToStr(o.overlapMonths)} ${workloadTag(o)}
-      <div class="overlap-detail">${esc(workloadText(o))}</div>
+      <strong>${esc(projectName(o.i))}</strong> &amp; <strong>${esc(projectName(o.j))}</strong> overlap by ${monthsToStr(o.overlapMonths)}
     </div>`).join('')}
   </div>`;
 }
@@ -593,7 +557,7 @@ function loadDraft() {
     if (!draft) return;
     SAVED_FIELDS.forEach(id => { document.getElementById(id).value = draft[id] || ''; });
     document.getElementById('capm').checked = !!draft.capm;
-    if (Array.isArray(draft.experiences)) experiences = draft.experiences.map(e => ({ ...BLANK, ...e }));
+    if (Array.isArray(draft.experiences)) experiences = draft.experiences.map(e => Object.fromEntries(Object.keys(BLANK).map(k => [k, e?.[k] || ''])));
   } catch { /* unreadable draft: start fresh */ }
 }
 // The access code is remembered on this device once the server has accepted it.
@@ -615,7 +579,7 @@ function markStale() {
 }
 
 // ── Experience management ──
-const BLANK = { title:'', functional_area:'', functional_area_other:'', team_size:'', start:'', end:'', organization:'', org_focus:'', org_focus_other:'', budget:'', job_title:'', hours:'', approach:'', description:'' };
+const BLANK = { title:'', start:'', end:'', organization:'', job_title:'', approach:'', description:'' };
 function addExp() {
   experiences.push({ ...BLANK });
   renderExpList();
@@ -633,7 +597,7 @@ function removeExp(i) {
 function updateExp(i, field, val) {
   experiences[i][field] = val;
   if (field === 'description') updateWordCount(i);
-  if (['title', 'start', 'end', 'hours'].includes(field)) checkOverlaps();
+  if (['title', 'start', 'end'].includes(field)) checkOverlaps();
   else { markStale(); saveDraft(); }
 }
 function wordCount(exp) {
@@ -660,7 +624,6 @@ function updateWordCount(i) {
   el.querySelector('.wc-status').style.color = color;
 }
 function setApproach(i, approach) { experiences[i].approach = approach; renderExpList(); }
-function updateExpSelect(i, field, val) { experiences[i][field] = val; renderExpList(); }
 
 function renderExpList() {
   const list = document.getElementById('exp-list');
@@ -682,42 +645,6 @@ function renderExpList() {
 
           <div class="xl-row">
             <div class="xl-col" style="flex:2;"><div class="xl-lab">Project Title</div><div class="xl-val"><input type="text" value="${esc(exp.title)}" aria-label="Project title, project ${i+1}" oninput="updateExp(${i},'title',this.value)" placeholder="e.g. Zero Trust Architecture Implementation" /></div></div>
-            <div class="xl-col" style="flex:2;"><div class="xl-lab">Functional Reporting Area</div><div class="xl-val other-field">
-              <select aria-label="Functional reporting area, project ${i+1}" onchange="updateExpSelect(${i},'functional_area',this.value)">
-                <option value="">Select…</option>
-                ${FUNCTIONAL_AREAS.map(a => `<option value="${a}"${exp.functional_area===a?' selected':''}>${a}</option>`).join('')}
-              </select>
-              ${exp.functional_area==='Other' ? `<input type="text" value="${esc(exp.functional_area_other)}" oninput="updateExp(${i},'functional_area_other',this.value)" placeholder="Please specify" />` : ''}
-            </div></div>
-            <div class="xl-col narrow"><div class="xl-lab">Team Size</div><div class="xl-val"><input type="text" class="tnum" value="${esc(exp.team_size)}" aria-label="Team size, project ${i+1}" oninput="updateExp(${i},'team_size',this.value)" placeholder="e.g. 12" /></div></div>
-          </div>
-
-          <div class="xl-row">
-            <div class="xl-col"><div class="xl-lab">Start Date</div><div class="xl-val col"><input type="text" class="tnum" aria-label="Start date, project ${i+1}" aria-describedby="start-err-${i}" value="${esc(exp.start)}" oninput="updateExp(${i},'start',this.value)" placeholder="01/2022" /><span class="field-err" id="start-err-${i}"></span></div></div>
-            <div class="xl-col"><div class="xl-lab">End Date</div><div class="xl-val col"><input type="text" class="tnum" aria-label="End date, project ${i+1}" aria-describedby="end-err-${i}" value="${esc(exp.end)}" oninput="updateExp(${i},'end',this.value)" placeholder="06/2024 or Present" /><span class="field-err" id="end-err-${i}"></span></div></div>
-            <div class="xl-col"><div class="xl-lab">Total Months</div><div class="xl-val computed stack"><span class="computed-out tnum" id="tm-${i}">${computeTotalMonths(exp)}</span><span class="tm-note" id="tm-note-${i}"></span></div></div>
-            <div class="xl-col"><div class="xl-lab">Hours Leading</div><div class="xl-val col"><input type="text" class="tnum" aria-label="Hours leading, project ${i+1}" aria-describedby="hours-err-${i}" value="${esc(exp.hours)}" oninput="updateExp(${i},'hours',this.value)" placeholder="500" /><span class="field-err" id="hours-err-${i}"></span></div></div>
-          </div>
-
-          <div class="xl-row">
-            <div class="xl-col" style="flex:2;"><div class="xl-lab">Organization</div><div class="xl-val"><input type="text" value="${esc(exp.organization)}" aria-label="Organization, project ${i+1}" oninput="updateExp(${i},'organization',this.value)" placeholder="Company / agency name" /></div></div>
-            <div class="xl-col" style="flex:2;"><div class="xl-lab">Organization Primary Focus</div><div class="xl-val other-field">
-              <select aria-label="Organization primary focus, project ${i+1}" onchange="updateExpSelect(${i},'org_focus',this.value)">
-                <option value="">Select…</option>
-                ${ORG_FOCUS_OPTIONS.map(a => `<option value="${a}"${exp.org_focus===a?' selected':''}>${a}</option>`).join('')}
-              </select>
-              ${exp.org_focus==='Other' ? `<input type="text" value="${esc(exp.org_focus_other)}" oninput="updateExp(${i},'org_focus_other',this.value)" placeholder="Please specify" />` : ''}
-            </div></div>
-            <div class="xl-col"><div class="xl-lab">Budget</div><div class="xl-val"><input type="text" value="${esc(exp.budget)}" aria-label="Budget, project ${i+1}" oninput="updateExp(${i},'budget',this.value)" placeholder="e.g. $2.4M" /></div></div>
-          </div>
-
-          <div class="xl-row">
-            <div class="xl-col" style="flex:2;"><div class="xl-lab">Job Title</div><div class="xl-val">
-              <select aria-label="Job title, project ${i+1}" onchange="updateExp(${i},'job_title',this.value)">
-                <option value="">Select…</option>
-                ${JOB_TITLES.map(j => `<option value="${j}"${exp.job_title===j?' selected':''}>${j}</option>`).join('')}
-              </select>
-            </div></div>
             <div class="xl-col" style="flex:2;">
               <div class="xl-lab">Approach Methodology <span class="req">*</span></div>
               <div class="xl-val" style="padding:5px;">
@@ -728,6 +655,22 @@ function renderExpList() {
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="xl-row">
+            <div class="xl-col" style="flex:2;"><div class="xl-lab">Organization</div><div class="xl-val"><input type="text" value="${esc(exp.organization)}" aria-label="Organization, project ${i+1}" oninput="updateExp(${i},'organization',this.value)" placeholder="Company / agency name" /></div></div>
+            <div class="xl-col" style="flex:2;"><div class="xl-lab">Job Title</div><div class="xl-val">
+              <select aria-label="Job title, project ${i+1}" onchange="updateExp(${i},'job_title',this.value)">
+                <option value="">Select…</option>
+                ${JOB_TITLES.map(j => `<option value="${j}"${exp.job_title===j?' selected':''}>${j}</option>`).join('')}
+              </select>
+            </div></div>
+          </div>
+
+          <div class="xl-row">
+            <div class="xl-col"><div class="xl-lab">Start Date</div><div class="xl-val col"><input type="text" class="tnum" aria-label="Start date, project ${i+1}" aria-describedby="start-err-${i}" value="${esc(exp.start)}" oninput="updateExp(${i},'start',this.value)" placeholder="01/2022" /><span class="field-err" id="start-err-${i}"></span></div></div>
+            <div class="xl-col"><div class="xl-lab">End Date</div><div class="xl-val col"><input type="text" class="tnum" aria-label="End date, project ${i+1}" aria-describedby="end-err-${i}" value="${esc(exp.end)}" oninput="updateExp(${i},'end',this.value)" placeholder="06/2024 or Present" /><span class="field-err" id="end-err-${i}"></span></div></div>
+            <div class="xl-col"><div class="xl-lab">Total Months</div><div class="xl-val computed stack"><span class="computed-out tnum" id="tm-${i}">${computeTotalMonths(exp)}</span><span class="tm-note" id="tm-note-${i}"></span></div></div>
           </div>
           ${!exp.approach ? '<div class="approach-warn">Approach Methodology is required before submitting for review</div>' : ''}
 
@@ -786,19 +729,16 @@ function esc(s) {
 // ── Run review ──
 function applicationData() {
   const e = eligibility();
-  const other = (v, detail) => v === 'Other' ? (detail || 'Other') : v;
   return {
     calculated: {
       education: e.edu === 'GAC' ? "Bachelor's or higher from a GAC-accredited program" : e.edu,
       training: e.training.text,
       months_needed: e.needed, months_net: e.net, months_remaining: e.remaining,
-      overlaps: detectOverlaps().map(o => `Project ${o.i + 1} and Project ${o.j + 1} share ${monthsToStr(o.overlapMonths)}, already counted once. Workload concern: ${o.level || 'not checked'}.`)
+      overlaps: detectOverlaps().map(o => `Project ${o.i + 1} and Project ${o.j + 1} share ${monthsToStr(o.overlapMonths)}, already counted once.`)
     },
     projects: experiences.map((x, i) => ({
       title: x.title, start: x.start, end: x.end, months: computeTotalMonths(x), months_counted: e.counted[i],
-      organization: x.organization, org_focus: other(x.org_focus, x.org_focus_other),
-      functional_area: other(x.functional_area, x.functional_area_other), job_title: x.job_title,
-      team_size: x.team_size, budget: x.budget, hours: x.hours, approach: x.approach,
+      organization: x.organization, job_title: x.job_title, approach: x.approach,
       words: wordCount(x), description: x.description
     }))
   };
@@ -911,8 +851,7 @@ function renderReview(r, facts) {
   html += block('Overall Assessment', `<p class="summary-text">${esc(r.summary)}</p>`);
 
   if (facts.overlaps.length) html += block('Projects That Overlap', facts.overlaps.map(o => `<div class="overlap-row">
-      <strong>${esc(facts.names[o.i])}</strong> &amp; <strong>${esc(facts.names[o.j])}</strong>: ${monthsToStr(o.overlapMonths)} shared, counted once ${workloadTag(o)}
-      <div class="overlap-detail">${esc(workloadText(o))}</div></div>`).join(''));
+      <strong>${esc(facts.names[o.i])}</strong> &amp; <strong>${esc(facts.names[o.j])}</strong>: ${monthsToStr(o.overlapMonths)} shared, counted once</div>`).join(''));
 
   const labels = { clarity: 'Clarity', pmi_alignment: 'PMI Alignment', leadership: 'Leadership', specificity: 'Specificity', overall: 'Overall' };
   html += block('Score Breakdown', `<table class="score-table">${Object.keys(labels).map(k => `<tr><td class="s-label">${labels[k]}</td><td class="s-num">${pct(r.scores?.[k])}</td><td class="s-bar"><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct(r.scores?.[k])}%"></div></div></td></tr>`).join('')}</table>`);
